@@ -229,6 +229,16 @@ porting a component in from stock shadcn — map them to the palette instead
 (`bg-background` → `bg-neutral-50`). `lint:tokens` will not catch this for you,
 because an alias is a legal CSS variable. It's a review rule.
 
+### 13. Wrap and case: identical to the reference
+
+The widow/orphan base layer (`app/system/theme.css`) and the case lib
+(`app/lib/text-case.ts` + test) are byte-for-byte the reference's. Heading,
+Label, Badge and Button take a `textCase` prop with the reference defaults
+(first / upper / label / sentence). The only diff is brand data:
+`app/brand/proper-names.ts` lists this kit's names ("Starter Kit"), which a
+fork replaces with its own. Kit-specific: Button applies sentence case before
+its `loading` spinner wrapper, so the label is cased in both states.
+
 ## Porting checklist (either direction)
 
 1. Colors/spacing/radius/z-index: classes port as-is — the contract is shared.

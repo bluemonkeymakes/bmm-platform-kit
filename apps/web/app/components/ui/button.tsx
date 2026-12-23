@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
+import { sentenceCaseChildren } from "~/lib/text-case";
 import { cn } from "~/lib/utils";
 import { Spinner } from "./spinner";
 
@@ -36,10 +37,31 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
+  /**
+   * Default `sentence`: the label in sentence case, whatever was typed ("Meet
+   * our team", not "Meet Our Team"; lib/text-case.ts sentenceCase keeps
+   * acronyms, inner capitals and the brand's proper names). `none` leaves a
+   * label as written, for one that is a name rather than an action.
+   */
+  textCase?: "sentence" | "none";
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, children, disabled, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      loading = false,
+      textCase = "sentence",
+      children: rawChildren,
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
+    const children = textCase === "sentence" ? sentenceCaseChildren(rawChildren) : rawChildren;
     if (asChild) {
       return (
         <Slot

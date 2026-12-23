@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import { cased } from "~/lib/text-case";
 import { cn } from "~/lib/utils";
 
 const badgeVariants = cva(
@@ -19,10 +20,20 @@ const badgeVariants = cva(
 
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
+    VariantProps<typeof badgeVariants> {
+  /**
+   * Default `label`: Label Case, for a category or a tag. A status badge says
+   * `upper`. `none` keeps the text as typed.
+   */
+  textCase?: "upper" | "label" | "none";
+}
 
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+function Badge({ className, variant, textCase = "label", children, ...props }: BadgeProps) {
+  return (
+    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+      {cased(children, textCase)}
+    </div>
+  );
 }
 
 export { Badge, badgeVariants };

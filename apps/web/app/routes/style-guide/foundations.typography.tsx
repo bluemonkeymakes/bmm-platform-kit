@@ -3,6 +3,8 @@ import { CodeBlock } from "~/components/ds/CodeBlock";
 import { RuleList } from "~/components/ds/RuleRow";
 import { PageIntro } from "~/components/ds/PageIntro";
 import { SpecimenSection } from "~/components/ds/SpecimenSection";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import { Heading, Body, Label, Code, Prose } from "~/components/ui/typography";
 
 export const handle = { title: "Typography" };
@@ -45,6 +47,53 @@ const headingSizes = [
   { size: "md", cls: "text-2xl", use: "Sub-section title (H3)" },
   { size: "sm", cls: "text-xl", use: "Card / feature title (H4)" },
 ] as const;
+
+/* The case map, rendered by the real components: "Renders" is their output. */
+const caseRows = [
+  { role: "Eyebrow, section label", fn: "upper", typed: "section label", renders: <Label>section label</Label> },
+  {
+    role: "Status badge",
+    fn: "upper",
+    typed: "sold",
+    renders: (
+      <Badge variant="secondary" textCase="upper">
+        sold
+      </Badge>
+    ),
+  },
+  {
+    role: "Category, tag, nav",
+    fn: "labelCase",
+    typed: "MARKET UPDATES",
+    renders: <Badge variant="secondary">MARKET UPDATES</Badge>,
+  },
+  {
+    role: "Heading, title",
+    fn: "firstUp",
+    typed: "our story with NWMLS",
+    renders: (
+      <Heading as="p" size="sm">
+        our story with NWMLS
+      </Heading>
+    ),
+  },
+  {
+    role: "Button",
+    fn: "sentenceCase",
+    typed: "Read The FAQ",
+    renders: (
+      <Button size="sm" variant="outline">
+        Read The FAQ
+      </Button>
+    ),
+  },
+  {
+    role: "Prose, body copy",
+    fn: "none",
+    typed: "Left exactly as Written.",
+    renders: <Body size="sm">Left exactly as Written.</Body>,
+  },
+];
 
 const rawSteps = [
   { cls: "text-2xs", size: "0.625rem", use: "Style-guide meta only — below the production floor" },
@@ -101,7 +150,7 @@ export default function FoundationsTypography() {
           <code className="font-inconsolata text-primary">as</code> for document order, the step with{" "}
           <code className="font-inconsolata text-primary">size</code>. The{" "}
           <code className="font-inconsolata text-primary">display</code> variant is the marketing treatment —
-          tighter tracking, balanced wrap.
+          tighter tracking. Every heading balances its lines (see Wrap and case).
         </p>
         <div className="rounded-xl border border-neutral-200 px-5 divide-y divide-neutral-200">
           {headingSizes.map(({ size, cls, use }) => (
@@ -134,7 +183,7 @@ export default function FoundationsTypography() {
           <div className="py-4">
             <Body size="lg" variant="lead">Lead text for introductions and hero subtitles.</Body>
             <Body size="sm" variant="muted" className="mt-1">
-              Body size="lg" variant="lead" — leading-relaxed · text-pretty
+              Body size="lg" variant="lead" — leading-relaxed
             </Body>
           </div>
           <div className="py-4">
@@ -198,6 +247,100 @@ export default function FoundationsTypography() {
 <Prose>{children}</Prose>           // composed`} />
       </SpecimenSection>
 
+      {/* Wrap and case */}
+      <SpecimenSection title="Wrap and case">
+        <p id="wrap-and-case" className="text-xs text-neutral-500 max-w-2xl">
+          Two rules every app and site inherits. <strong>Wrap:</strong> headings balance their lines and
+          body copy wraps pretty, so no line ends on a lone word. It is plain CSS in the base layer (
+          <code className="font-inconsolata text-primary">app/system/theme.css</code>), so CMS and markdown
+          HTML gets it with no component involved. A browser without support wraps as before.{" "}
+          <strong>Case:</strong> each text role has one case, applied by the component from{" "}
+          <code className="font-inconsolata text-primary">app/lib/text-case.ts</code>, so a page renders the
+          same whoever typed the field.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="rounded-xl border border-neutral-200 p-5 space-y-2">
+            <Label className="block">Before · text-wrap: wrap</Label>
+            <div className="max-w-56 space-y-2">
+              <Heading as="p" size="sm" className="text-wrap">
+                Homes that sell faster in every season
+              </Heading>
+              <Body size="sm" className="text-wrap">
+                Most listings sell in the first two weeks, so the price you open with matters most.
+              </Body>
+            </div>
+          </div>
+          <div className="rounded-xl border border-neutral-200 p-5 space-y-2">
+            <Label variant="accent" className="block">
+              After · balance + pretty
+            </Label>
+            <div className="max-w-56 space-y-2">
+              <Heading as="p" size="sm">
+                Homes that sell faster in every season
+              </Heading>
+              <Body size="sm">
+                Most listings sell in the first two weeks, so the price you open with matters most.
+              </Body>
+            </div>
+          </div>
+        </div>
+        <div className="rounded-xl border border-neutral-200 overflow-x-auto scrollbar-app">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b border-neutral-200">
+                {["Role", "Case", "Typed", "Renders"].map((h) => (
+                  <th key={h} className="px-4 py-2.5">
+                    <Label>{h}</Label>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-200">
+              {caseRows.map((row) => (
+                <tr key={row.role}>
+                  <td className="px-4 py-2.5">
+                    <Body size="sm">{row.role}</Body>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <Code>{row.fn}</Code>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <Body size="sm" variant="muted">
+                      {row.typed}
+                    </Body>
+                  </td>
+                  <td className="px-4 py-2.5">{row.renders}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-neutral-500 max-w-2xl">
+          Headings change the first letter only, so a proper noun is never lowered. Label case keeps
+          acronyms (HVAC, FAQ) and punctuation, which the{" "}
+          <code className="font-inconsolata text-primary">text-case</code> package alone would mangle.
+          Sentence case keeps acronyms, inner capitals and the names in{" "}
+          <code className="font-inconsolata text-primary">app/brand/proper-names.ts</code>, which a fork
+          replaces. Any cased component takes{" "}
+          <code className="font-inconsolata text-primary">textCase="none"</code> to keep a string exactly as
+          typed.
+        </p>
+        <CodeBlock
+          code={`/* Base layer: every heading and paragraph, CMS HTML included */
+@layer base {
+  h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+  p, li, blockquote, figcaption, dd, dt, caption { text-wrap: pretty; }
+}
+
+<Heading>our story</Heading>                    // "Our story"
+<Label>section label</Label>                   // "SECTION LABEL"
+<Badge>market updates</Badge>                  // "Market Updates"
+<Badge textCase="upper">sold</Badge>           // "SOLD"
+<Button>Meet Our Team</Button>                 // "Meet our team"
+<Heading textCase="none">iPhone repair</Heading> // as typed`}
+        />
+      </SpecimenSection>
+
       {/* Rules */}
       <SpecimenSection title="Rules">
         <RuleList
@@ -206,6 +349,9 @@ export default function FoundationsTypography() {
             { pass: true, text: "Decouple semantics from size: as= for the tag, size= for the visual step" },
             { pass: true, text: "One h1 per page; keep the semantic order even when sizes differ" },
             { pass: true, text: "Prose for CMS/markdown blobs you can't compose element-by-element" },
+            { pass: true, text: "Let the component apply the case; textCase=\"none\" only for a string whose casing is the point" },
+            { pass: false, text: "No &nbsp; or widow scripts: the base layer balances headings and wraps body copy pretty" },
+            { pass: false, text: "No uppercase/capitalize classes or case functions on strings in pages" },
             { pass: false, text: "No raw <h1>–<h6> or ad-hoc text-*/font-* stacks in routes and blocks" },
             { pass: false, text: "No arbitrary sizes — the named steps are the whole menu" },
             { pass: false, text: "Don't use text-2xs in production UI — it exists for style-guide meta only" },
