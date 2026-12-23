@@ -262,10 +262,10 @@ export default function FoundationsTypography() {
           <div className="rounded-xl border border-neutral-200 p-5 space-y-2">
             <Label className="block">Before · text-wrap: wrap</Label>
             <div className="max-w-56 space-y-2">
-              <Heading as="p" size="sm" className="text-wrap">
+              <Heading as="p" size="sm" className="[text-wrap-style:auto]">
                 Homes that sell faster in every season
               </Heading>
-              <Body size="sm" className="text-wrap">
+              <Body size="sm" className="[text-wrap-style:auto]">
                 Most listings sell in the first two weeks, so the price you open with matters most.
               </Body>
             </div>
