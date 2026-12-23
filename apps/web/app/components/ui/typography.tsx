@@ -18,9 +18,12 @@ import { cn } from "~/lib/utils";
  */
 
 /* ───────────────────────── Heading ───────────────────────── */
-// text-balance on the component too, so a Heading rendered `as="p"` or a span
-// keeps the heading wrap the base layer gives h1-h6.
-const headingVariants = cva("font-display text-balance text-neutral-800", {
+// Balanced on the component too, so a Heading rendered `as="p"` or a span
+// keeps the heading wrap the base layer gives h1-h6. The longhand
+// text-wrap-style, not text-balance: that utility is the text-wrap shorthand,
+// which also sets text-wrap-mode to wrap and is emitted after `truncate`, so a
+// truncated Heading wrapped onto several lines instead of ending in an ellipsis.
+const headingVariants = cva("font-display [text-wrap-style:balance] text-neutral-800", {
   variants: {
     // Heading's own scale (7 steps). Maps to native Tailwind sizes.
     size: {
@@ -71,9 +74,10 @@ export function Heading({
 }
 
 /* ───────────────────────── Body ───────────────────────── */
-// text-pretty on the component too, so Body rendered as a span or div keeps
-// the body-copy wrap the base layer gives p and li.
-const bodyVariants = cva("font-sans text-pretty", {
+// Pretty on the component too, so Body rendered as a span or div keeps the
+// body-copy wrap the base layer gives p and li. The longhand, so `truncate`
+// still holds (see Heading).
+const bodyVariants = cva("font-sans [text-wrap-style:pretty]", {
   variants: {
     // Body's own scale (6 steps). Smallest step (xs) is the caption case.
     size: {

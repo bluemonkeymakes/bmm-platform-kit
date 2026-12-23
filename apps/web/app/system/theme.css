@@ -157,7 +157,9 @@
        balance  headings: lines evened out, no one-word last line
        pretty   body copy: the browser avoids a lone last word
      A browser without support wraps as before, so nothing breaks. A component
-     or call site can still override with text-wrap / text-balance utilities. */
+     or call site can still override with text-wrap utilities. Components set the
+     longhand [text-wrap-style:…], never text-balance / text-pretty: those are the
+     text-wrap shorthand and would beat `truncate`. */
   h1,
   h2,
   h3,
