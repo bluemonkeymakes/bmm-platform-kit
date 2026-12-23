@@ -150,6 +150,31 @@
   body {
     @apply bg-neutral-50 text-neutral-800;
   }
+
+  /* Widows and orphans, for ALL text (za, 2026-12-23, fleet-wide rule).
+     CSS only: no package, no &nbsp; injection. It sits in the base layer, not
+     in components, so raw CMS and markdown HTML gets it too.
+       balance  headings: lines evened out, no one-word last line
+       pretty   body copy: the browser avoids a lone last word
+     A browser without support wraps as before, so nothing breaks. A component
+     or call site can still override with text-wrap / text-balance utilities. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  blockquote,
+  figcaption,
+  dd,
+  dt,
+  caption {
+    text-wrap: pretty;
+  }
 }
 
 @utility scrollbar-hide {

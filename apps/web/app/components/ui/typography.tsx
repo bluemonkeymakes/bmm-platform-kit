@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type * as React from "react";
+import { cased, type TextCase } from "~/lib/text-case";
 import { cn } from "~/lib/utils";
 
 /**
@@ -8,10 +9,18 @@ import { cn } from "~/lib/utils";
  * is fully decoupled from `size` (visual). Weight is a `variant`, never a prop.
  *
  * Marketing family: Heading, Body, Label.  Reading: Prose.  Behavioral: Code.
+ *
+ * Case is owned here too, by role (lib/text-case.ts has the map and the
+ * reasons): Heading = first letter up, the rest as written; Label = upper;
+ * Body and Prose = untouched. `textCase="none"` keeps a string exactly as
+ * written. Wrapping is owned by the base layer (system/theme.css): headings
+ * balance, body copy wraps pretty, so CMS HTML gets it too.
  */
 
 /* ───────────────────────── Heading ───────────────────────── */
-const headingVariants = cva("font-display text-neutral-800", {
+// text-balance on the component too, so a Heading rendered `as="p"` or a span
+// keeps the heading wrap the base layer gives h1-h6.
+const headingVariants = cva("font-display text-balance text-neutral-800", {
   variants: {
     // Heading's own scale (7 steps). Maps to native Tailwind sizes.
     size: {
@@ -25,10 +34,10 @@ const headingVariants = cva("font-display text-neutral-800", {
     },
     variant: {
       default: "font-medium leading-tight",
-      // Display: marketing treatment — tighter tracking, balanced wrap.
-      display: "font-medium leading-none tracking-tight text-balance",
+      // Display: marketing treatment — tighter tracking (balanced wrap is in the base).
+      display: "font-medium leading-none tracking-tight",
       // Inverse: the display treatment for headings on brand-tone (inverted) sections.
-      inverse: "font-medium leading-none tracking-tight text-balance text-primary-foreground",
+      inverse: "font-medium leading-none tracking-tight text-primary-foreground",
       // Watermark: ghost display numerals/text — oversized backdrops (404 status, section numbers).
       watermark: "font-medium leading-none tracking-tight text-neutral-500/20",
     },
@@ -40,15 +49,31 @@ export interface HeadingProps
   extends React.HTMLAttributes<HTMLHeadingElement>,
     VariantProps<typeof headingVariants> {
   as?: React.ElementType;
+  /** Default `first`: the first letter up, the rest as written. `none` keeps it as typed. */
+  textCase?: Extract<TextCase, "first" | "none">;
 }
 
-export function Heading({ as, size, variant, className, ...props }: HeadingProps) {
+export function Heading({
+  as,
+  size,
+  variant,
+  className,
+  textCase = "first",
+  children,
+  ...props
+}: HeadingProps) {
   const Comp = as ?? "h2";
-  return <Comp className={cn(headingVariants({ size, variant }), className)} {...props} />;
+  return (
+    <Comp className={cn(headingVariants({ size, variant }), className)} {...props}>
+      {cased(children, textCase)}
+    </Comp>
+  );
 }
 
 /* ───────────────────────── Body ───────────────────────── */
-const bodyVariants = cva("font-sans", {
+// text-pretty on the component too, so Body rendered as a span or div keeps
+// the body-copy wrap the base layer gives p and li.
+const bodyVariants = cva("font-sans text-pretty", {
   variants: {
     // Body's own scale (6 steps). Smallest step (xs) is the caption case.
     size: {
@@ -62,8 +87,8 @@ const bodyVariants = cva("font-sans", {
     variant: {
       default: "text-neutral-700 leading-normal",
       muted: "text-neutral-500 leading-normal",
-      // Lead = the deck/subheader: lighter, roomier, balanced wrap.
-      lead: "text-neutral-600 leading-relaxed text-pretty",
+      // Lead = the deck/subheader: lighter, roomier.
+      lead: "text-neutral-600 leading-relaxed",
       // Inverse: body copy on brand-tone (inverted) sections.
       inverse: "text-primary-foreground/80 leading-normal",
     },
@@ -111,11 +136,30 @@ export interface LabelProps
     VariantProps<typeof labelVariants> {
   as?: React.ElementType;
   htmlFor?: string;
+  /**
+   * Default `upper`: set in capitals in the text itself, not only by CSS, so
+   * copy-paste and assistive tech get the same string the eye does.
+   */
+  textCase?: Extract<TextCase, "upper" | "label" | "none">;
 }
 
-export function Label({ as, size, variant, className, ...props }: LabelProps) {
-  const Comp = as ?? "span";
-  return <Comp className={cn(labelVariants({ size, variant }), className)} {...props} />;
+export function Label({
+  as,
+  size,
+  variant,
+  className,
+  htmlFor,
+  textCase = "upper",
+  children,
+  ...props
+}: LabelProps) {
+  // htmlFor only associates from a real <label> — never emit it on a span
+  const Comp = as ?? (htmlFor ? "label" : "span");
+  return (
+    <Comp htmlFor={htmlFor} className={cn(labelVariants({ size, variant }), className)} {...props}>
+      {cased(children, textCase)}
+    </Comp>
+  );
 }
 
 /* ───────────────────────── Code (inline) ───────────────────────── */
